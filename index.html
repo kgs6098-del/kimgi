@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>대구음악당 팀 달력</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR',sans-serif;background:#F8F9FC;color:#1e293b;min-height:100vh;padding:24px;}
+.wrap{max-width:1100px;margin:0 auto;}
+h1{font-size:20px;font-weight:600;color:#1e293b;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+h1 span{font-size:13px;font-weight:400;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:20px;padding:3px 10px;}
+
+/* ── 달력 ── */
+.cal{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.cal-hdr{padding:16px 22px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;}
+.month-ttl{font-size:20px;font-weight:600;color:#1e293b;}
+.hdr-r{display:flex;align-items:center;gap:8px;}
+.btn-today{background:#EEF2FF;color:#4338CA;border:none;border-radius:8px;font-size:13px;font-weight:600;padding:6px 12px;cursor:pointer;transition:background .15s;}
+.btn-today:hover{background:#E0E7FF;}
+.btn-ai{background:linear-gradient(135deg,#6366F1,#8B5CF6);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;padding:6px 14px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+.btn-ai:hover{opacity:.88;}
+.btn-nav{background:#fff;border:1px solid #e2e8f0;border-radius:8px;color:#64748b;cursor:pointer;padding:6px 10px;font-size:18px;line-height:1;transition:background .15s;}
+.btn-nav:hover{background:#f8fafc;}
+.days-row{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid #f1f5f9;background:#FAFBFF;}
+.dlabel{text-align:center;font-size:12px;font-weight:600;color:#94a3b8;padding:10px 0;letter-spacing:.03em;}
+.dlabel.sun{color:#ef4444;}.dlabel.sat{color:#3b82f6;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
+.cell{border-bottom:1px solid #f1f5f9;border-right:1px solid #f1f5f9;min-height:100px;padding:7px 6px 5px;cursor:pointer;transition:background .1s;position:relative;}
+.cell:hover{background:#F0F7FF;}
+.cell.empty{background:#FAFBFF;cursor:default;}
+.cell.holday:hover{background:#FFF5F5;}
+.date-wrap{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.dnum{font-size:13px;font-weight:600;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;}
+.dnum.today{background:#2563EB;color:#fff;}
+.dnum.sun,.dnum.hol{color:#ef4444;}
+.dnum.sat{color:#3b82f6;}
+.plus-ic{font-size:16px;color:#cbd5e1;opacity:0;transition:opacity .1s;}
+.cell:hover .plus-ic{opacity:1;}
+.hol-nm{font-size:10px;font-weight:600;color:#ef4444;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chip{font-size:11px;font-weight:600;border-radius:5px;padding:2px 7px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;transition:opacity .1s;}
+.chip:hover{opacity:.75;}
+.more-lbl{font-size:11px;color:#94a3b8;padding-left:2px;}
+.file-dot{display:flex;align-items:center;gap:3px;font-size:10px;color:#10b981;margin-top:2px;}
+
+/* ── 공통 모달 오버레이 ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;align-items:center;justify-content:center;}
+.overlay.show{display:flex;}
+
+/* ── 일정 모달 ── */
+.modal{background:#fff;border-radius:16px;width:480px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.18);}
+.m-hdr{padding:18px 22px;border-bottom:1px solid #f1f5f9;display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0;}
+.m-ttl{font-size:16px;font-weight:700;color:#1e293b;}
+.m-sub{font-size:12px;color:#94a3b8;margin-top:3px;}
+.m-hol{color:#ef4444;margin-left:6px;}
+.btn-x{background:none;border:none;cursor:pointer;color:#94a3b8;font-size:22px;line-height:1;padding:2px;}
+.btn-x:hover{color:#475569;}
+.m-scroll{flex:1;overflow-y:auto;}
+.m-sect{padding:18px 22px;border-bottom:1px solid #f1f5f9;}
+.flabel{font-size:12px;font-weight:600;color:#475569;margin-bottom:6px;display:block;}
+.finput{width:100%;border:1.5px solid #e2e8f0;border-radius:9px;color:#1e293b;background:#fff;font-size:14px;padding:9px 12px;outline:none;margin-bottom:14px;font-family:inherit;}
+.finput:focus{border-color:#6366F1;box-shadow:0 0 0 3px rgba(99,102,241,.12);}
+.ftarea{width:100%;border:1.5px solid #e2e8f0;border-radius:9px;color:#1e293b;background:#fff;font-size:14px;padding:9px 12px;outline:none;resize:none;margin-bottom:14px;font-family:inherit;}
+.ftarea:focus{border-color:#6366F1;box-shadow:0 0 0 3px rgba(99,102,241,.12);}
+.date-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.date-row .finput{margin-bottom:0;flex:1;}
+.day-total{font-size:12px;color:#6366F1;font-weight:600;margin-bottom:14px;margin-top:2px;}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;}
+.cdot{width:26px;height:26px;border-radius:50%;cursor:pointer;transition:transform .1s;}
+.cdot:hover{transform:scale(1.12);}
+.cdot.sel{outline:3px solid #475569;outline-offset:2px;}
+.upload-zone{border:2px dashed #e2e8f0;border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all .15s;margin-bottom:10px;}
+.upload-zone:hover,.upload-zone.dragover{background:#F0FDF4;border-color:#10b981;}
+.upload-txt{font-size:13px;color:#94a3b8;}
+.upload-txt b{color:#10b981;}
+.file-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;border:1px solid #f1f5f9;margin-bottom:6px;background:#FAFBFF;}
+.file-name{font-size:13px;font-weight:600;color:#334155;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.file-size{font-size:11px;color:#94a3b8;flex-shrink:0;}
+.btn-fdel{background:none;border:none;cursor:pointer;color:#cbd5e1;font-size:16px;padding:2px;line-height:1;}
+.btn-fdel:hover{color:#ef4444;}
+.m-ftr{padding:14px 22px;border-top:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.btn-del{background:none;border:none;color:#ef4444;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;}
+.btn-del:hover{color:#dc2626;}
+.btn-cancel{background:#fff;border:1.5px solid #e2e8f0;border-radius:9px;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;padding:8px 16px;}
+.btn-cancel:hover{background:#f8fafc;}
+.btn-save{background:#2563EB;border:none;border-radius:9px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;padding:8px 20px;}
+.btn-save:hover{background:#1d4ed8;}
+.btn-save:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ── AI 모달 ── */
+.ai-modal{background:#fff;border-radius:16px;width:480px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.18);}
+.ai-hdr{padding:18px 22px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;}
+.ai-badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#6366F1,#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:20px;margin-right:12px;flex-shrink:0;}
+.ai-ttl{font-size:15px;font-weight:700;color:#1e293b;}
+.ai-sub{font-size:12px;color:#94a3b8;margin-top:2px;}
+.ai-body{padding:18px 22px;}
+.info-box{background:#EEF2FF;border:1px solid #C7D2FE;border-radius:10px;padding:14px 16px;margin-bottom:16px;}
+.info-box .irow{font-size:12px;color:#4338CA;margin-bottom:4px;}
+.info-box .irow:last-child{margin-bottom:0;}
+.info-ttl{font-size:13px;font-weight:700;color:#3730A3;margin-bottom:8px;}
+.ai-drop{border:2px dashed #C7D2FE;border-radius:10px;padding:28px 16px;text-align:center;cursor:pointer;transition:all .15s;margin-bottom:12px;}
+.ai-drop:hover,.ai-drop.drag{background:#EEF2FF;border-color:#818CF8;}
+.ai-ftr{padding:14px 22px;border-top:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;}
+.btn-indigo{background:linear-gradient(135deg,#6366F1,#8B5CF6);border:none;border-radius:9px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;padding:8px 18px;display:flex;align-items:center;gap:6px;}
+.btn-indigo:hover{opacity:.88;}
+.btn-indigo:disabled{opacity:.4;cursor:not-allowed;}
+.preview-item{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #f1f5f9;}
+.preview-item:last-child{border-bottom:none;}
+.pdate{font-size:12px;color:#94a3b8;width:80px;flex-shrink:0;}
+.pbadge{font-size:12px;font-weight:600;padding:3px 12px;border-radius:20px;}
+.err-box{background:#FEF2F2;border:1px solid #FECACA;border-radius:9px;padding:11px 14px;font-size:13px;color:#991B1B;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:4px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.success-box{text-align:center;padding:28px 0;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.gcard{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #f1f5f9;border-radius:9px;background:#FAFBFF;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>🎵 대구음악당 팀 달력 <span>로컬 테스트 버전</span></h1>
+  <div class="cal" id="cal"></div>
+</div>
+
+<!-- 일정 모달 -->
+<div class="overlay" id="ev-overlay" onclick="closeModal()">
+  <div class="modal" id="ev-modal" onclick="event.stopPropagation()">
+    <div class="m-hdr">
+      <div>
+        <div class="m-ttl" id="m-ttl">일정 추가</div>
+        <div class="m-sub" id="m-sub"></div>
+      </div>
+      <button class="btn-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="m-scroll">
+      <div class="m-sect">
+        <label class="flabel">제목</label>
+        <input class="finput" id="inp-title" placeholder="일정 제목" oninput="syncSave()" />
+        <label class="flabel">기간</label>
+        <div class="date-row">
+          <input class="finput" type="date" id="inp-start" oninput="onStartChange()" />
+          <span style="color:#cbd5e1;font-size:18px;">→</span>
+          <input class="finput" type="date" id="inp-end" oninput="onEndChange()" />
+        </div>
+        <div class="day-total" id="day-total"></div>
+        <label class="flabel">설명</label>
+        <textarea class="ftarea" id="inp-desc" rows="2" placeholder="일정 설명 (선택)"></textarea>
+        <label class="flabel">색상</label>
+        <div class="color-row" id="color-row"></div>
+      </div>
+      <div class="m-sect">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:12px;">
+          <span style="font-size:16px;">📎</span>
+          <span style="font-size:14px;font-weight:700;color:#334155;">첨부 파일</span>
+          <span style="font-size:12px;color:#94a3b8;" id="file-count"></span>
+          <span style="font-size:11px;color:#cbd5e1;margin-left:auto;">팀원 누구나 다운로드 가능</span>
+        </div>
+        <div class="upload-zone" id="drop-zone"
+          onclick="document.getElementById('file-input').click()"
+          ondragover="event.preventDefault();this.classList.add('dragover')"
+          ondragleave="this.classList.remove('dragover')"
+          ondrop="handleDrop(event)">
+          <input type="file" id="file-input" multiple style="display:none;" onchange="handleFiles(this.files)" />
+          <div style="font-size:24px;margin-bottom:6px;">⬆️</div>
+          <p class="upload-txt">파일 드래그 또는 <b>클릭하여 업로드</b></p>
+        </div>
+        <div id="file-list"></div>
+      </div>
+    </div>
+    <div class="m-ftr">
+      <button class="btn-del" id="btn-del" onclick="delEv()" style="display:none;">🗑 일정 삭제</button>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button class="btn-cancel" onclick="closeModal()">취소</button>
+        <button class="btn-save" id="btn-save" onclick="saveEv()">추가</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI 모달 -->
+<div class="overlay" id="ai-overlay" onclick="closeAI()">
+  <div class="ai-modal" onclick="event.stopPropagation()">
+    <div class="ai-hdr">
+      <div style="display:flex;align-items:center;">
+        <div class="ai-badge">✨</div>
+        <div>
+          <div class="ai-ttl">근무표 자동 등록</div>
+          <div class="ai-sub">AI가 근무표를 읽어 달력에 자동 입력합니다</div>
+        </div>
+      </div>
+      <button class="btn-x" onclick="closeAI()">×</button>
+    </div>
+    <div class="ai-body" id="ai-body"></div>
+    <div class="ai-ftr" id="ai-ftr"></div>
+  </div>
+</div>
+
+<script>
+const COLORS=['#3B82F6','#10B981','#F59E0B','#EF4444','#8B5CF6','#EC4899','#06B6D4','#F97316'];
+const DAYS=['일','월','화','수','목','금','토'];
+const MONTHS=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const HOLS={
+  '2026-01-01':'신정','2026-02-16':'설날','2026-02-17':'설날','2026-02-18':'설날',
+  '2026-03-01':'삼일절','2026-05-01':'근로자의 날','2026-05-05':'어린이날',
+  '2026-05-24':'부처님 오신 날','2026-06-03':'지방선거일','2026-06-06':'현충일',
+  '2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'광복절 대체공휴일',
+  '2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석',
+  '2026-10-03':'개천절','2026-10-05':'개천절 대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절'
+};
+const DUTY_COLORS={'김기섭':'#3B82F6','이민준':'#10B981','박지현':'#EF4444','최수연':'#EC4899','정태양':'#F59E0B','윤서진':'#8B5CF6'};
+
+let curY=2026,curM=5,nextId=10;
+let events=[
+  {id:1,title:'정기공연',date:'2026-06-07',end_date:'2026-06-07',color:'#8B5CF6',desc:'대구음악당 정기공연',files:[]},
+  {id:2,title:'시설점검',date:'2026-06-11',end_date:'2026-06-12',color:'#F59E0B',desc:'냉방설비 점검',files:[{name:'점검계획서.pdf',size:'245 KB'}]},
+  {id:3,title:'🏢 근무 · 김기섭',date:'2026-06-03',end_date:'2026-06-03',color:'#3B82F6',desc:'당직근무',files:[]},
+  {id:4,title:'🏢 근무 · 이민준',date:'2026-06-10',end_date:'2026-06-10',color:'#10B981',desc:'당직근무',files:[]},
+  {id:5,title:'🏢 근무 · 박지현',date:'2026-06-17',end_date:'2026-06-17',color:'#EF4444',desc:'당직근무',files:[]},
+  {id:6,title:'외부행사',date:'2026-06-20',end_date:'2026-06-22',color:'#06B6D4',desc:'광주 연계 공연',files:[]},
+  {id:7,title:'🏢 근무 · 최수연',date:'2026-06-24',end_date:'2026-06-24',color:'#EC4899',desc:'당직근무',files:[]},
+];
+
+// ── 상태 ──
+let editId=null,selColor=COLORS[0],curFiles=[],aiStep='upload',aiFile=null,aiParsed=[],aiErr='';
+
+function ds(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function getDim(y,m){return new Date(y,m+1,0).getDate();}
+function getFirst(y,m){return new Date(y,m,1).getDay();}
+function isBetween(d,s,e){return d>=s&&d<=(e||s);}
+function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';return (b/1048576).toFixed(1)+' MB';}
+function fmtRange(s,e){
+  const sd=new Date(s+'T00:00:00'),ed=new Date((e||s)+'T00:00:00');
+  const dw=['일','월','화','수','목','금','토'];
+  if(!e||s===e)return `${sd.getMonth()+1}월 ${sd.getDate()}일 (${dw[sd.getDay()]})`;
+  if(sd.getMonth()===ed.getMonth())return `${sd.getMonth()+1}월 ${sd.getDate()}일 ~ ${ed.getDate()}일`;
+  return `${sd.getMonth()+1}월 ${sd.getDate()}일 ~ ${ed.getMonth()+1}월 ${ed.getDate()}일`;
+}
+function daysBetween(s,e){return Math.round((new Date(e)-new Date(s))/86400000)+1;}
+function getEvDay(d){return events.filter(ev=>isBetween(d,ev.date,ev.end_date));}
+
+// ── 달력 렌더 ──
+function renderCal(){
+  const dim=getDim(curY,curM),first=getFirst(curY,curM);
+  const today=new Date();
+  const todayStr=ds(today.getFullYear(),today.getMonth(),today.getDate());
+  let h=`<div class="cal-hdr">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="month-ttl">${curY}년 ${MONTHS[curM]}</span>
+      <button class="btn-today" onclick="goToday()">오늘</button>
+    </div>
+    <div class="hdr-r">
+      <button class="btn-ai" onclick="openAI()">✨ AI 일정 자동 등록</button>
+      <button class="btn-nav" onclick="chM(-1)">&#8249;</button>
+      <button class="btn-nav" onclick="chM(1)">&#8250;</button>
+    </div>
+  </div>
+  <div class="days-row">${DAYS.map((d,i)=>`<div class="dlabel ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('')}</div>
+  <div class="cal-grid">`;
+  for(let i=0;i<first;i++) h+=`<div class="cell empty"></div>`;
+  for(let day=1;day<=dim;day++){
+    const dateStr=ds(curY,curM,day);
+    const dow=(first+day-1)%7;
+    const isToday=dateStr===todayStr;
+    const hol=HOLS[dateStr];
+    const dayEvs=getEvDay(dateStr);
+    const dutyEvs=dayEvs.filter(e=>e.title.startsWith('🏢 근무 ·'));
+    const normEvs=dayEvs.filter(e=>!e.title.startsWith('🏢 근무 ·'));
+    const hasFiles=dayEvs.some(e=>e.files&&e.files.length>0);
+    const numCls=isToday?'today':hol||dow===0?'hol':dow===6?'sat':'';
+    h+=`<div class="${hol?'cell holday':'cell'}" onclick="openAdd('${dateStr}')">
+      <div class="date-wrap"><span class="dnum ${numCls}">${day}</span><span class="plus-ic">+</span></div>`;
+    if(hol) h+=`<div class="hol-nm">${hol}</div>`;
+    dutyEvs.forEach(ev=>{
+      h+=`<div class="chip" style="background:${ev.color}22;color:${ev.color};" onclick="event.stopPropagation();openEdit(${ev.id})">🏢 ${ev.title.replace('🏢 근무 · ','')}</div>`;
+    });
+    const maxN=hol?1:3;
+    normEvs.slice(0,maxN).forEach(ev=>{
+      const end=ev.end_date||ev.date;
+      const isM=ev.date!==end;
+      const isStart=dateStr===ev.date;
+      const isEnd=dateStr===end;
+      const isSingle=!isM;
+      const showText=isSingle||isStart||dow===0;
+      const rl=(isStart||isSingle||dow===0)?'4px':'0';
+      const rr=(isEnd||isSingle||dow===6)?'4px':'0';
+      const ml=(isM&&!isStart&&dow!==0)?'-7px':'0';
+      const mr=(isM&&!isEnd&&dow!==6)?'-7px':'0';
+      const bg=ev.color+(isM?'38':'28');
+      const pl=showText?'6px':'2px';
+      h+=`<div style="font-size:11px;font-weight:600;padding:2px ${pl} 2px ${pl};margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;transition:filter .1s;background:${bg};color:${ev.color};border-radius:${rl} ${rr} ${rr} ${rl};margin-left:${ml};margin-right:${mr};line-height:1.5;" onclick="event.stopPropagation();openEdit(${ev.id})" onmouseover="this.style.filter='brightness(0.92)'" onmouseout="this.style.filter=''">${showText?ev.title:'&nbsp;'}</div>`;
+    });
+    if(normEvs.length>maxN) h+=`<div class="more-lbl">+${normEvs.length-maxN}개 더</div>`;
+    if(hasFiles) h+=`<div class="file-dot">📎 파일</div>`;
+    h+=`</div>`;
+  }
+  h+=`</div></div>`;
+  document.getElementById('cal').innerHTML=h;
+}
+
+// ── 색상 버튼 렌더 ──
+function renderColors(){
+  document.getElementById('color-row').innerHTML=COLORS.map(c=>
+    `<div class="cdot${selColor===c?' sel':''}" style="background:${c};" onclick="pickColor('${c}')"></div>`
+  ).join('');
+}
+function pickColor(c){selColor=c;renderColors();}
+
+// ── 파일 렌더 ──
+function renderFiles(){
+  const cnt=document.getElementById('file-count');
+  if(cnt) cnt.textContent=curFiles.length>0?curFiles.length+'개':'';
+  const fl=document.getElementById('file-list');
+  if(!fl)return;
+  fl.innerHTML=curFiles.map((f,i)=>`
+    <div class="file-item">
+      <span style="font-size:18px;">${getFileEmoji(f.name)}</span>
+      <span class="file-name">${f.name}</span>
+      <span class="file-size">${f.size}</span>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        ${f.url?`<button onclick="downloadBlob('${f.url}','${f.name}')" style="display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;background:#EFF6FF;color:#2563EB;border:none;font-size:11px;font-weight:600;cursor:pointer;">⬇ 다운로드</button>`:''}
+        <button class="btn-fdel" onclick="removeFile(${i})">✕</button>
+      </div>
+    </div>`).join('');
+}
+function downloadBlob(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
+function getFileEmoji(n){
+  const e=(n.split('.').pop()||'').toLowerCase();
+  if(['jpg','jpeg','png','gif','webp'].includes(e))return '🖼️';
+  if(e==='pdf')return '📄';
+  if(['xlsx','xls','csv'].includes(e))return '📊';
+  if(['zip','rar'].includes(e))return '🗜️';
+  if(['txt'].includes(e))return '📝';
+  return '📁';
+}
+function handleFiles(list){
+  Array.from(list).forEach(f=>{
+    const url=URL.createObjectURL(f);
+    curFiles.push({name:f.name,size:fmtSize(f.size),url});
+  });
+  renderFiles();
+}
+}
+function handleDrop(e){e.preventDefault();document.getElementById('drop-zone').classList.remove('dragover');if(e.dataTransfer.files.length)handleFiles(e.dataTransfer.files);}
+function removeFile(i){curFiles.splice(i,1);renderFiles();}
+
+// ── 날짜 입력 ──
+function syncDayTotal(){
+  const s=document.getElementById('inp-start').value;
+  const e=document.getElementById('inp-end').value;
+  const el=document.getElementById('day-total');
+  if(s&&e&&s!==e){el.textContent=`총 ${daysBetween(s,e)}일 일정`;}
+  else el.textContent='';
+}
+function onStartChange(){
+  const s=document.getElementById('inp-start').value;
+  const e=document.getElementById('inp-end').value;
+  if(e<s){document.getElementById('inp-end').value=s;}
+  document.getElementById('m-sub').innerHTML=fmtRange(s,document.getElementById('inp-end').value)+(HOLS[s]?` <span class="m-hol">${HOLS[s]}</span>`:'');
+  syncDayTotal();
+}
+function onEndChange(){
+  const s=document.getElementById('inp-start').value;
+  const e=document.getElementById('inp-end').value;
+  document.getElementById('m-sub').innerHTML=fmtRange(s,e)+(HOLS[s]?` <span class="m-hol">${HOLS[s]}</span>`:'');
+  syncDayTotal();
+}
+function syncSave(){
+  const t=document.getElementById('inp-title').value.trim();
+  document.getElementById('btn-save').disabled=!t;
+}
+
+// ── 모달 열기/닫기 ──
+function openAdd(d){
+  editId=null;selColor=COLORS[0];curFiles=[];
+  document.getElementById('m-ttl').textContent='일정 추가';
+  document.getElementById('m-sub').innerHTML=fmtRange(d,d)+(HOLS[d]?` <span class="m-hol">${HOLS[d]}</span>`:'');
+  document.getElementById('inp-title').value='';
+  document.getElementById('inp-start').value=d;
+  document.getElementById('inp-end').value=d;
+  document.getElementById('inp-desc').value='';
+  document.getElementById('day-total').textContent='';
+  document.getElementById('btn-del').style.display='none';
+  document.getElementById('btn-save').textContent='추가';
+  document.getElementById('btn-save').disabled=true;
+  renderColors();renderFiles();
+  document.getElementById('ev-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('inp-title').focus(),80);
+}
+function openEdit(id){
+  const ev=events.find(e=>e.id===id);if(!ev)return;
+  editId=id;selColor=ev.color;curFiles=[...(ev.files||[])];
+  document.getElementById('m-ttl').textContent='일정 수정';
+  document.getElementById('m-sub').innerHTML=fmtRange(ev.date,ev.end_date)+(HOLS[ev.date]?` <span class="m-hol">${HOLS[ev.date]}</span>`:'');
+  document.getElementById('inp-title').value=ev.title;
+  document.getElementById('inp-start').value=ev.date;
+  document.getElementById('inp-end').value=ev.end_date||ev.date;
+  document.getElementById('inp-desc').value=ev.desc||'';
+  document.getElementById('btn-del').style.display='flex';
+  document.getElementById('btn-save').textContent='수정';
+  document.getElementById('btn-save').disabled=false;
+  syncDayTotal();renderColors();renderFiles();
+  document.getElementById('ev-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('ev-overlay').classList.remove('show');}
+
+// ── 저장/삭제 ──
+function saveEv(){
+  const t=document.getElementById('inp-title').value.trim();if(!t)return;
+  const s=document.getElementById('inp-start').value;
+  const e=document.getElementById('inp-end').value;
+  const end=e<s?s:e;
+  if(editId){
+    const ev=events.find(e=>e.id===editId);
+    if(ev){ev.title=t;ev.desc=document.getElementById('inp-desc').value;ev.date=s;ev.end_date=end;ev.color=selColor;ev.files=curFiles;}
+  } else {
+    events.push({id:nextId++,title:t,date:s,end_date:end,color:selColor,desc:document.getElementById('inp-desc').value,files:curFiles});
+  }
+  closeModal();renderCal();
+}
+function delEv(){
+  if(editId)events=events.filter(e=>e.id!==editId);
+  closeModal();renderCal();
+}
+
+// ── AI 모달 ──
+function openAI(){aiStep='upload';aiFile=null;aiParsed=[];aiErr='';renderAI();document.getElementById('ai-overlay').classList.add('show');}
+function closeAI(){document.getElementById('ai-overlay').classList.remove('show');}
+
+function renderAI(){
+  const body=document.getElementById('ai-body');
+  const ftr=document.getElementById('ai-ftr');
+  if(aiStep==='upload'){
+    body.innerHTML=`
+      <div class="info-box">
+        <div class="info-ttl">지원 파일 형식</div>
+        <div class="irow">📊 엑셀 (.xlsx, .csv) — 날짜·이름 컬럼이 있는 근무표</div>
+        <div class="irow">📝 텍스트 (.txt) — "6/7 김기섭" 형식</div>
+        <div class="irow">🖼️ 이미지 (.jpg, .png) — 근무표 사진</div>
+      </div>
+      <div class="ai-drop" id="ai-drop"
+        onclick="document.getElementById('ai-file-input').click()"
+        ondragover="event.preventDefault();this.classList.add('drag')"
+        ondragleave="this.classList.remove('drag')"
+        ondrop="aiDropFile(event)">
+        <input type="file" id="ai-file-input" accept=".xlsx,.csv,.txt,.jpg,.jpeg,.png,.webp" style="display:none;" onchange="setAIFile(this.files[0])" />
+        ${aiFile?`
+          <div style="font-size:28px;margin-bottom:8px;">✅</div>
+          <p style="font-size:14px;font-weight:700;color:#334155;margin-bottom:3px;">${aiFile.name}</p>
+          <p style="font-size:12px;color:#94a3b8;">${fmtSize(aiFile.size)}</p>
+          <button onclick="event.stopPropagation();aiFile=null;renderAI();" style="font-size:12px;color:#ef4444;background:none;border:none;cursor:pointer;margin-top:6px;">파일 제거</button>
+        `:`
+          <div style="font-size:32px;margin-bottom:10px;">⬆️</div>
+          <p style="font-size:14px;color:#94a3b8;">파일 드래그 또는 <b style="color:#6366F1;">클릭하여 선택</b></p>
+          <p style="font-size:12px;color:#cbd5e1;margin-top:4px;">엑셀, CSV, 텍스트, 이미지 지원</p>
+        `}
+      </div>
+      ${aiErr?`<div class="err-box">⚠️ ${aiErr}</div>`:''}`;
+    ftr.innerHTML=`<div></div><div style="display:flex;gap:8px;">
+      <button class="btn-cancel" onclick="closeAI()">취소</button>
+      <button class="btn-indigo" onclick="startParse()" ${!aiFile?'disabled':''}>✨ AI로 분석하기</button>
+    </div>`;
+  } else if(aiStep==='parsing'){
+    body.innerHTML=`<div style="text-align:center;padding:36px 0;">
+      <div style="width:44px;height:44px;border:4px solid #EEF2FF;border-top-color:#6366F1;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px;"></div>
+      <p style="font-size:15px;font-weight:700;color:#1e293b;">AI가 근무표를 분석하고 있어요...</p>
+      <p style="font-size:13px;color:#94a3b8;margin-top:6px;">잠시만 기다려 주세요</p>
+    </div>`;
+    ftr.innerHTML='';
+  } else if(aiStep==='preview'){
+    const groups={};
+    aiParsed.forEach(p=>{if(!groups[p.name])groups[p.name]=[];groups[p.name].push(p);});
+    body.innerHTML=`
+      <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:#166534;display:flex;align-items:center;gap:8px;">
+        ✅ <span><b>${aiParsed.length}개</b> 근무 일정을 인식했습니다. 확인 후 등록하세요.</span>
+      </div>
+      <p style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;">팀원별 근무 현황</p>
+      <div class="grid2">${Object.entries(groups).map(([name,ds])=>{
+        const c=DUTY_COLORS[name]||'#6366F1';
+        return `<div class="gcard"><span style="width:10px;height:10px;border-radius:50%;background:${c};flex-shrink:0;"></span><div><div style="font-size:13px;font-weight:700;color:#334155;">${name}</div><div style="font-size:11px;color:#94a3b8;">${ds.length}일 근무</div></div></div>`;
+      }).join('')}</div>
+      <p style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;">상세 목록</p>
+      <div style="max-height:160px;overflow-y:auto;border:1px solid #f1f5f9;border-radius:10px;padding:8px 12px;">
+        ${aiParsed.map(p=>{
+          const dt=new Date(p.date+'T00:00:00');
+          const dow=['일','월','화','수','목','금','토'][dt.getDay()];
+          const c=DUTY_COLORS[p.name]||'#6366F1';
+          return `<div class="preview-item"><span class="pdate">${dt.getMonth()+1}/${dt.getDate()} (${dow})</span><span class="pbadge" style="background:${c}22;color:${c};">${p.name}</span></div>`;
+        }).join('')}
+      </div>
+      ${aiErr?`<div class="err-box" style="margin-top:10px;">⚠️ ${aiErr}</div>`:''}`;
+    ftr.innerHTML=`
+      <button class="btn-cancel" onclick="aiStep='upload';aiParsed=[];renderAI();">← 다시 업로드</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-cancel" onclick="closeAI()">취소</button>
+        <button class="btn-indigo" onclick="saveAIDuties()">${aiParsed.length}개 일정 등록</button>
+      </div>`;
+  } else if(aiStep==='done'){
+    body.innerHTML=`<div class="success-box">
+      <div style="font-size:48px;margin-bottom:12px;">🎉</div>
+      <div style="font-size:16px;font-weight:700;color:#1e293b;">${aiParsed.length}개 근무 일정이 등록되었습니다</div>
+      <div style="font-size:13px;color:#94a3b8;margin-top:6px;">달력에서 확인하세요</div>
+    </div>`;
+    ftr.innerHTML='';
+  }
+}
+
+function setAIFile(f){if(f){aiFile=f;aiErr='';renderAI();}}
+function aiDropFile(e){e.preventDefault();document.getElementById('ai-drop').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)setAIFile(f);}
+
+async function startParse(){
+  if(!aiFile)return;
+  aiStep='parsing';aiErr='';renderAI();
+  try{
+    const isImg=aiFile.type.startsWith('image/');
+    let messages;
+    if(isImg){
+      const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(aiFile);});
+      messages=[{role:'user',content:[{type:'image',source:{type:'base64',media_type:aiFile.type,data:b64}},{type:'text',text:'이 이미지는 근무표입니다. 날짜와 담당자 이름을 추출해서 다음 JSON 형식으로만 응답하세요. 다른 설명 없이 JSON만 출력하세요.\n형식: [{"date":"YYYY-MM-DD","name":"이름"}, ...]\n날짜가 월/일이면 2026년으로 가정하세요.'}]}];
+    } else {
+      const text=await aiFile.text();
+      messages=[{role:'user',content:`다음은 근무표 데이터입니다. 날짜와 담당자 이름을 추출해서 JSON으로만 응답하세요.\n형식: [{"date":"YYYY-MM-DD","name":"이름"}, ...]\n날짜가 월/일이면 2026년으로 가정하세요.\n\n데이터:\n${text.slice(0,8000)}`}];
+    }
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':'YOUR_API_KEY_HERE','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages})
+    });
+    const data=await res.json();
+    const raw=data.content?.find(b=>b.type==='text')?.text||'';
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const arr=JSON.parse(clean);
+    if(!Array.isArray(arr)||arr.length===0)throw new Error('근무 데이터를 찾을 수 없습니다.');
+    aiParsed=arr;aiStep='preview';renderAI();
+  } catch(e){
+    aiStep='upload';aiErr=e.message||'파싱 오류가 발생했습니다.';renderAI();
+  }
+}
+
+function saveAIDuties(){
+  events=events.filter(e=>!e.title.startsWith('🏢 근무 ·'));
+  aiParsed.forEach(p=>{
+    const c=DUTY_COLORS[p.name]||COLORS[nextId%COLORS.length];
+    events.push({id:nextId++,title:`🏢 근무 · ${p.name}`,date:p.date,end_date:p.date,color:c,desc:`당직 근무 담당: ${p.name}`,files:[]});
+  });
+  aiStep='done';renderAI();renderCal();
+  setTimeout(()=>closeAI(),2000);
+}
+
+function goToday(){
+  const t=new Date();
+  curY=t.getFullYear();curM=t.getMonth();
+  renderCal();
+}
+function chM(d){curM+=d;if(curM<0){curM=11;curY--;}if(curM>11){curM=0;curY++;}renderCal();}
+
+renderCal();
+</script>
+</body>
+</html>
